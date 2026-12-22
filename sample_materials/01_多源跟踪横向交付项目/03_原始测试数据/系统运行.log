@@ -1,0 +1,5 @@
+2026-10-20 09:00:00 INFO System boot complete, IR+Radar pipeline initialized.
+2026-10-20 09:03:15 INFO Tracking 6 targets, fps=23.6, latency=112ms.
+2026-10-20 09:07:42 WARN Frame jitter detected (128ms) during target crossover.
+2026-10-20 09:10:05 INFO Memory usage steady at 1.42 GB.
+2026-10-20 09:12:00 INFO Graceful shutdown requested by operator.

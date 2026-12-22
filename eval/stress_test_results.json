@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-21 21:51:22",
+  "dataset": "Blade 公开软件测试交付（3 份真实企业 Word）",
+  "file_count": 3,
+  "total_mb": 1.79,
+  "total_chunks": 262,
+  "index_build_s": 27.73,
+  "cache_hit_ms": 82.3,
+  "agent_elapsed_s": 78.3,
+  "agent_tokens": 206802,
+  "tool_calls": 23,
+  "subagent_calls": 0,
+  "annotated_docx_valid": true,
+  "annotated_docx_name": "Blade测试需求_核查批注版.docx",
+  "annotated_comment_count": 10,
+  "artifacts": [
+    "Blade测试需求_核查批注版.docx"
+  ]
+}

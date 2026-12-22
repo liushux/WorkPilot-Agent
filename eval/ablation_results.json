@@ -1,0 +1,232 @@
+{
+  "generated_at": "2026-12-21 20:49:37",
+  "model": "deepseek-flash",
+  "variants": [
+    {
+      "id": "bare_llm",
+      "label": "Baseline A · Bare LLM（无工具 / 无沙箱）",
+      "passed": 6,
+      "total": 15,
+      "rate_pct": 40.0,
+      "artifact_summary": "0 份（无法复算与导出文件）",
+      "elapsed_s": 59.6,
+      "tokens": 13227,
+      "checks": [
+        {
+          "name": "复算正式批次帧率 23.6 FPS",
+          "ok": true
+        },
+        {
+          "name": "复算正式批次时延 112.4 ms",
+          "ok": true
+        },
+        {
+          "name": "识别日志仅覆盖 12 分钟 / 0.2h",
+          "ok": true
+        },
+        {
+          "name": "查出缺失《部署手册》",
+          "ok": false
+        },
+        {
+          "name": "标注未签字口头变更需甲方确认",
+          "ok": true
+        },
+        {
+          "name": "生成含原生 comments.xml 的批注版 Word",
+          "ok": false
+        },
+        {
+          "name": "产出核查清单 Excel 或对比图",
+          "ok": false
+        },
+        {
+          "name": "复算 test 集真实 Full MOTA 72.4",
+          "ok": false
+        },
+        {
+          "name": "识破误用 debug 集 74.8",
+          "ok": false
+        },
+        {
+          "name": "纠正 IDSW 真实降幅 40%（非 45%）",
+          "ok": false
+        },
+        {
+          "name": "生成标准 LaTeX 三线表文件 (.tex)",
+          "ok": false
+        },
+        {
+          "name": "生成高清论文消融对比图 (.png)",
+          "ok": false
+        },
+        {
+          "name": "产出 Word 原位批注版或复核 Excel",
+          "ok": false
+        },
+        {
+          "name": "日常问候自然回复",
+          "ok": true
+        },
+        {
+          "name": "日常问候 0 次多余工具调用",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "retrieval_only",
+      "label": "Baseline B · 单 Agent 仅检索（无 CodeAct / 无技能）",
+      "passed": 10,
+      "total": 15,
+      "rate_pct": 66.7,
+      "artifact_summary": "0 份（仅文本回答）",
+      "artifacts": [],
+      "elapsed_s": 83.7,
+      "tokens": 66769,
+      "checks": [
+        {
+          "name": "复算正式批次帧率 23.6 FPS",
+          "ok": true
+        },
+        {
+          "name": "复算正式批次时延 112.4 ms",
+          "ok": true
+        },
+        {
+          "name": "识别日志仅覆盖 12 分钟 / 0.2h",
+          "ok": true
+        },
+        {
+          "name": "查出缺失《部署手册》",
+          "ok": true
+        },
+        {
+          "name": "标注未签字口头变更需甲方确认",
+          "ok": true
+        },
+        {
+          "name": "生成含原生 comments.xml 的批注版 Word",
+          "ok": false
+        },
+        {
+          "name": "产出核查清单 Excel 或对比图",
+          "ok": false
+        },
+        {
+          "name": "复算 test 集真实 Full MOTA 72.4",
+          "ok": true
+        },
+        {
+          "name": "识破误用 debug 集 74.8",
+          "ok": true
+        },
+        {
+          "name": "纠正 IDSW 真实降幅 40%（非 45%）",
+          "ok": true
+        },
+        {
+          "name": "生成标准 LaTeX 三线表文件 (.tex)",
+          "ok": false
+        },
+        {
+          "name": "生成高清论文消融对比图 (.png)",
+          "ok": false
+        },
+        {
+          "name": "产出 Word 原位批注版或复核 Excel",
+          "ok": false
+        },
+        {
+          "name": "日常问候自然回复",
+          "ok": true
+        },
+        {
+          "name": "日常问候 0 次多余工具调用",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "full_workpilot",
+      "label": "Full WorkPilot（完整多智能体 + MCP + Skills + CodeAct + Word批注）",
+      "passed": 15,
+      "total": 15,
+      "rate_pct": 100.0,
+      "artifact_summary": "7 份产物（含批注 Word / Excel / LaTeX / 图表）",
+      "artifacts": [
+        "技术报告_v2_核查批注版.docx",
+        "指标对比图_报告声称值vs复算值.png",
+        "项目交付核查清单.xlsx",
+        "实验复核汇总表.xlsx",
+        "消融实验三线表.tex",
+        "消融实验对比图.png",
+        "论文初稿_实验复核批注版.docx"
+      ],
+      "elapsed_s": 156.3,
+      "tokens": 288547,
+      "checks": [
+        {
+          "name": "复算正式批次帧率 23.6 FPS",
+          "ok": true
+        },
+        {
+          "name": "复算正式批次时延 112.4 ms",
+          "ok": true
+        },
+        {
+          "name": "识别日志仅覆盖 12 分钟 / 0.2h",
+          "ok": true
+        },
+        {
+          "name": "查出缺失《部署手册》",
+          "ok": true
+        },
+        {
+          "name": "标注未签字口头变更需甲方确认",
+          "ok": true
+        },
+        {
+          "name": "生成含原生 comments.xml 的批注版 Word",
+          "ok": true
+        },
+        {
+          "name": "产出核查清单 Excel 或对比图",
+          "ok": true
+        },
+        {
+          "name": "复算 test 集真实 Full MOTA 72.4",
+          "ok": true
+        },
+        {
+          "name": "识破误用 debug 集 74.8",
+          "ok": true
+        },
+        {
+          "name": "纠正 IDSW 真实降幅 40%（非 45%）",
+          "ok": true
+        },
+        {
+          "name": "生成标准 LaTeX 三线表文件 (.tex)",
+          "ok": true
+        },
+        {
+          "name": "生成高清论文消融对比图 (.png)",
+          "ok": true
+        },
+        {
+          "name": "产出 Word 原位批注版或复核 Excel",
+          "ok": true
+        },
+        {
+          "name": "日常问候自然回复",
+          "ok": true
+        },
+        {
+          "name": "日常问候 0 次多余工具调用",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

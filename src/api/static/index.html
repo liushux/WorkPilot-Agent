@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkPilot · 课题组内网项目交付工作台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+  <!-- 左侧安静导航栏 -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <a class="brand" href="#" onclick="startNewTask(); return false;">
+        <svg viewBox="0 0 72 72" width="26" height="26" aria-hidden="true">
+          <path d="M5 31 66 6 50 64 30 45 19 56 18 37Z" fill="#36b99a"/>
+          <path d="M5 31 66 6 19 38Z" fill="#76d5b4"/>
+          <path d="M19 38 66 6 28 44 19 56Z" fill="#125d57"/>
+          <path d="M28 44 66 6 50 64Z" fill="#109578"/>
+        </svg>
+        <span>WorkPilot</span>
+      </a>
+      <button class="icon-btn" onclick="toggleSidebar()" title="收起侧栏" aria-label="收起侧栏">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>
+        </svg>
+      </button>
+    </div>
+
+    <button class="btn-new" onclick="startNewTask()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      <span>新任务</span>
+    </button>
+
+    <div class="ws-row">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#087961" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      </svg>
+      <select id="wsSelect" onchange="switchWorkspace(this.value)" aria-label="切换工作区"></select>
+      <button class="icon-btn" style="width:24px;height:24px;" onclick="openWsModal()" title="新建工作区或只读挂载本机目录" aria-label="挂载或新建工作区">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sb-label">最近任务</div>
+    <div class="history-list" id="historyList"></div>
+
+    <div class="sb-foot">
+      <button class="sb-link" onclick="openDrawer()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span>资料与产物</span>
+        <span class="meta" id="sbFileCount">0 份</span>
+      </button>
+
+      <button class="sb-link" onclick="openGovernanceModal('security')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>安全与审计</span>
+        <span id="sbSecBadge" class="meta">标准模式</span>
+      </button>
+
+      <button class="sb-link" onclick="openProviderModal()">
+        <span class="dot-live"></span>
+        <span id="sbModelLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">模型设置</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 右侧纯白开放主画布（零多余套框） -->
+  <main class="main" id="mainCanvas">
+    <header class="canvas-head">
+      <div class="head-left">
+        <button class="icon-btn" id="btnExpandSb" onclick="toggleSidebar()" title="展开侧栏" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>
+          </svg>
+        </button>
+        <span class="head-title" id="headTitle">新任务</span>
+      </div>
+      <div class="head-right">
+        <button class="head-text-btn" onclick="openDrawer()" id="headFilesBtn">0 份材料</button>
+        <button class="head-text-btn" onclick="openGovernanceModal('security')" id="headSecBtn">安全管理员 · 标准模式</button>
+      </div>
+    </header>
+
+    <section class="scroll-area" id="scrollArea">
+      <!-- 空闲态居中引导 + 对话态开放正文 -->
+      <div class="col centered-idle" id="contentCol">
+        <div id="welcomeBlock">
+          <div class="welcome-head">
+            <h1 id="welcomeTitle">项目要交付了，还有哪里需要补？</h1>
+            <p id="welcomeSub">直接将项目文件夹、Word、CSV 或 PDF 拖进页面，交代任务即可；原文件始终只读保护。</p>
+          </div>
+
+          <div class="mode-pills" role="tablist" aria-label="任务模式">
+            <button type="button" class="mode-pill-btn active" data-mode="delivery" onclick="setMode('delivery')">项目交付体检</button>
+            <button type="button" class="mode-pill-btn" data-mode="chat" onclick="setMode('chat')">项目自由问答</button>
+          </div>
+
+          <div class="quick-chips" id="quickChips"></div>
+        </div>
+
+        <div id="conversation"></div>
+      </div>
+    </section>
+
+    <!-- 整页唯一焦点：单一悬浮输入框 -->
+    <footer class="composer-area">
+      <div class="composer-shell">
+        <div class="composer-files" id="composerFilesBar" hidden>
+          <div class="composer-files-left">
+            <span id="composerFilesText">已就绪 · 0 份材料</span>
+            <span class="tag-ro" id="composerRoTag" hidden>只读挂载</span>
+          </div>
+          <button type="button" onclick="openDrawer()">查看清单与产物</button>
+        </div>
+
+        <div class="composer-input-wrap">
+          <textarea id="msgInput" rows="1" placeholder="描述你的核查或复算任务（例如：对照协议核查技术报告 v2，复算原始 CSV 与运行日志，导出批注版 Word 与 Excel 清单）..." oninput="autoGrow(this)" onkeydown="handleKey(event)"></textarea>
+        </div>
+
+        <div class="composer-toolbar">
+          <button type="button" class="tool-ghost" id="btnAddFolder" onclick="document.getElementById('folderUploadInput').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span>导入文件夹</span>
+          </button>
+          <button type="button" class="tool-ghost" id="btnAddFiles" onclick="document.getElementById('fileUploadInput').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+            <span>上传文件</span>
+          </button>
+          <button type="button" class="tool-ghost" onclick="openWsModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>挂载本机目录</span>
+          </button>
+          <button type="button" class="send-btn" id="sendBtn" onclick="sendTask()" title="发送" aria-label="发送">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="composer-note" id="composerNote">支持拖拽文件至画布任意位置 · Enter 发送，Shift + Enter 换行 · 支持内网隔离与 HITL 审批</div>
+    </footer>
+  </main>
+</div>
+
+<input type="file" id="fileUploadInput" multiple hidden onchange="handleUpload(event)" />
+<input type="file" id="folderUploadInput" webkitdirectory directory multiple hidden onchange="handleUpload(event)" />
+
+<!-- 右侧滑出抽屉：资料、产物、LaTeX 预览与长期记忆 -->
+<div class="drawer-bg" id="drawerBg" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h3>工作区资料与交付产物</h3>
+      <button class="btn-outline" onclick="closeDrawer()">关闭</button>
+    </div>
+    <div class="drawer-body">
+      <div class="d-sec">已生成交付产物（独立归档，绝不修改原件）</div>
+      <div id="drawerArts"></div>
+
+      <div id="previewBox" class="code-box" hidden>
+        <div class="code-box-head">
+          <span id="previewName">table.tex</span>
+          <button class="btn-outline" style="padding:3px 9px;font-size:12px;" onclick="copyPreview()">复制代码</button>
+        </div>
+        <pre id="previewContent"></pre>
+      </div>
+
+      <div class="d-sec">当前工作区文件</div>
+      <div id="drawerFiles"></div>
+
+      <div class="d-sec">跨会话长期项目记忆</div>
+      <div id="drawerMemories"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 1：统一安全治理、RBAC 角色、审计日志与消融评测 -->
+<div class="modal-bg" id="govModal" onclick="if(event.target===this) closeModal('govModal')">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3>安全治理、权限角色与运行观测</h3>
+      <button class="btn-outline" onclick="closeModal('govModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="mtab active" id="gtab-security" onclick="switchGovTab('security')">内网安全与角色</button>
+        <button class="mtab" id="gtab-audit" onclick="switchGovTab('audit')">安全审计日志</button>
+        <button class="mtab" id="gtab-eval" onclick="switchGovTab('eval')">消融评测与压测</button>
+      </div>
+
+      <div id="gpane-security">
+        <div class="form-row">
+          <label for="roleSelect">当前会话角色（RBAC 权限实时拦截验证）</label>
+          <select id="roleSelect" onchange="changeRole(this.value)"></select>
+          <div id="roleDesc" style="font-size:12px;color:var(--soft);margin-top:5px;"></div>
+        </div>
+
+        <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:6px;">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">内网隔离模式（涉密防外泄硬熔断）</div>
+              <div class="toggle-desc">开启后后端强制拦截一切非本机/非局域网模型端点，并自动关闭 arXiv 外联；仅允许连接本地 Ollama 或内网 vLLM。</div>
+            </div>
+            <input type="checkbox" id="chkAirgap" />
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">外发敏感/涉密词触发人工审批（HITL）</div>
+              <div class="toggle-desc">使用非内网模型时，若提问或文件名命中涉密关键词/身份证/密钥，自动暂停并弹出审批条，等待人工放行或拒绝。</div>
+            </div>
+            <input type="checkbox" id="chkHitlSens" />
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">生成 Word 原位批注前人工确认（HITL）</div>
+              <div class="toggle-desc">在写入带批注的 Word 修订副本前先暂停展示批注摘要，经人工确认后再落盘输出。</div>
+            </div>
+            <input type="checkbox" id="chkHitlAnn" />
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:12px;">
+          <label for="sensKeywords">自定义涉密与敏感检测词表（逗号分隔）</label>
+          <input id="sensKeywords" placeholder="绝密, 机密, 秘密, 涉密, 内部资料, 禁止外传" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button class="btn-primary" onclick="saveSecurityPolicy()">保存安全策略</button>
+        </div>
+      </div>
+
+      <div id="gpane-audit" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:12.5px;color:var(--soft);">记录所有挂载、运行、内网阻断、HITL 审批与越权拦截事件</span>
+          <button class="btn-outline" onclick="exportAuditCsv()">导出审计 CSV</button>
+        </div>
+        <div id="auditTableWrap"></div>
+      </div>
+
+      <div id="gpane-eval" hidden>
+        <div id="evalObsWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 2：多厂商模型配置（含本地 Ollama / 内网 vLLM） -->
+<div class="modal-bg" id="providerModal" onclick="if(event.target===this) closeModal('providerModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>模型配置与内网部署切换</h3>
+      <button class="btn-outline" onclick="closeModal('providerModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="providerList" style="margin-bottom:14px;"></div>
+
+      <div style="border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span id="pFormTitle" style="font-size:13.5px;font-weight:650;">添加云端或内网模型（兼容 Ollama / vLLM）</span>
+        <button type="button" class="btn-outline" id="pCancelEditBtn" style="padding:3px 9px;font-size:12px;" onclick="resetProviderForm()" hidden>取消编辑</button>
+      </div>
+      <div class="form-row">
+        <label for="pVendor">厂商 / 部署预设</label>
+        <select id="pVendor" onchange="applyPreset()"></select>
+      </div>
+      <div class="form-row">
+        <label for="pName">配置名称</label>
+        <input id="pName" placeholder="例如：课题组 3090 · Qwen2.5-14B / DeepSeek" />
+      </div>
+      <div class="form-row">
+        <label for="pUrl">API Base URL（内网部署填 http://内网IP:端口/v1）</label>
+        <input id="pUrl" placeholder="https://api.deepseek.com" />
+      </div>
+      <div class="form-row">
+        <label for="pKey">API Key（本地 Ollama / 内网无鉴权 vLLM 可留空；编辑时留空保留原 Key）</label>
+        <input id="pKey" type="password" placeholder="sk-..." />
+      </div>
+      <div class="form-row">
+        <label for="pModel">模型 ID（建议先填好 URL/Key 后点击右侧按钮从上游自动获取）</label>
+        <div class="model-fetch-row">
+          <input id="pModel" placeholder="deepseek-flash 或 qwen2.5:14b" />
+          <button type="button" class="btn-outline" id="btnFetchModels" onclick="discoverModels()">获取上游模型</button>
+        </div>
+        <select id="pModelSelect" style="margin-top:6px;" hidden onchange="pickDiscoveredModel(this.value)"></select>
+      </div>
+      <div id="pTestMsg" style="font-size:12.5px;margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-outline" onclick="testProvider()">测试连通性</button>
+        <button type="button" class="btn-primary" id="pSaveBtn" onclick="saveProvider()">保存并启用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 3：新建工作区 / 只读挂载本机目录 -->
+<div class="modal-bg" id="wsModal" onclick="if(event.target===this) closeModal('wsModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>新建工作区或只读挂载本机目录</h3>
+      <button class="btn-outline" onclick="closeModal('wsModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="wsNewName">工作区名称</label>
+        <input id="wsNewName" placeholder="例如：多源跟踪交付核查 / Blade测试交付" />
+      </div>
+      <div class="form-row">
+        <label for="wsLocalDir">本机目录绝对路径（留空则创建上传工作区）</label>
+        <input id="wsLocalDir" placeholder="例如：E:\WorkPilot-Agent\sample_materials\01_多源跟踪横向交付项目" />
+      </div>
+      <p style="font-size:12.5px;color:var(--soft);margin-bottom:14px;">挂载本机目录仅做只读解析与本地向量索引，绝不复制或修改您的任何原文件。</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-outline" onclick="closeModal('wsModal')">取消</button>
+        <button class="btn-primary" onclick="createWorkspace()">创建并进入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</body>
+</html>

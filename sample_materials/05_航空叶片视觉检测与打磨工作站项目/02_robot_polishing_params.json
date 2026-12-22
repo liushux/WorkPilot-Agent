@@ -1,0 +1,14 @@
+{
+  "project_id": "KY-2026-RB09",
+  "robot_repeatability_mm": 0.025,
+  "target_normal_force_n": 24.0,
+  "spindle_belt_speed_ms": 22.0,
+  "min_air_pressure_mpa": 0.55,
+  "laser_z_accuracy_um": 4.2,
+  "laser_scan_hz": 150,
+  "camera_ip": "192.168.20.11",
+  "camera_port": 3956,
+  "plc_protocol": "Modbus-TCP",
+  "plc_modbus_port": 5020,
+  "estop_max_ms": 42
+}
